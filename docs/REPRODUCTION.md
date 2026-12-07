@@ -9,8 +9,9 @@ are distributed as external release assets.
 A full run uses four artifact groups:
 
 1. Source code in this repository.
-2. ULVN data archives containing images, descriptors, adjacency matrices, and
-   task definitions.
+2. The ULVN simulation archive containing capture poses, image lists,
+   descriptors, adjacency matrices, and task definitions. Collect RGB images
+   from GRScenes using the recorded poses.
 3. Isaac Sim scene assets, or instructions for obtaining compatible GRScenes
    assets.
 4. Navigation model code and checkpoints used by the local planner.
@@ -19,7 +20,6 @@ Use repository-relative paths instead of machine-specific paths.
 
 ```text
 data/ulvn_sim/
-data/ulvn_real/
 assets/GRScenes-100/
 isaacsim_pipeline/
 BPL & BASS/
@@ -36,10 +36,6 @@ data/
     features/
     adjacency_matrix/
     tasks/
-  ulvn_real/
-    images/
-    features/
-    adjacency_matrix/
 assets/
   GRScenes-100/
     home_scenes/
@@ -53,6 +49,63 @@ checkpoints/
 Keep the large directories out of Git. Publish them as release assets, Zenodo,
 Hugging Face datasets, or another durable storage backend, and document the
 download commands with the release.
+
+## GRScenes scene IDs and replay
+
+Download the Home and Commercial archives from the
+[GRScenes-100 release](https://huggingface.co/datasets/InternRobotics/GRScenes/tree/main/scenes/GRScenes-100).
+Keep the extracted directory layout and shared models and materials. The
+[scene manifest](../config/grscenes_scenes.csv) lists the navigation USD path
+relative to `GRScenes-100/` for each experiment scene. The experiment labels
+are zero-based, while the `taoyuan` names in the ULVN data use one-based
+numbering. Select the USD by its full path from the manifest.
+
+All ten navigation USD paths were verified against the official ZIP
+central directories. The ten entry layers declare `upAxis = "Z"` and omit
+`metersPerUnit`, for which OpenUSD reports a fallback of `0.01`.
+
+Check the extracted files using Python with OpenUSD bindings:
+
+```bash
+python isaacsim_pipeline/check_grscenes.py assets/GRScenes-100
+```
+
+The checker opens each USD, reports its stage units and up axis, and checks
+for unresolved asset dependencies. A `CHECK` result flags dependencies or
+stage metadata that needs review before passing coordinates directly.
+The experiment's IsaacLab loader references the scene under
+`/World/Environment` with uniform scale `0.02` and no additional translation
+or rotation at the reference. Use a meter-based, Z-up simulation stage and
+apply this scale to the scene reference once. The recorded poses already
+use robot world coordinates in meters and yaw in radians about +Z. Hover
+writes those coordinates directly to the robot root transform. The
+per-scene reset offsets apply to the default spawn pose.
+
+The simulation reproduction manifest `ulvn_sim_reproduction.json` contains
+reference nodes, task pairs, and the capture pose for each archived path
+image. Path images may have deliberate perturbations from their reference
+nodes. Three reference poses in `taoyuan3` use the rounded coordinates in
+their image names. One task step uses a byte-identical copy of a reference
+image and inherits its pose. Each record identifies its source.
+
+```bash
+python isaacsim_pipeline/prepare_replay.py data/ulvn_sim/ulvn_sim_reproduction.json home0 replay.npy \
+  --path path_images_1_1
+python isaacsim_pipeline/capture_photos.py --npy_path replay.npy \
+  --output_dir replay_images --height 0.4 --use_hover --max_advance_attempts 0
+```
+
+Load the printed USD before running the capture command and use the height
+printed by the preparation script. Omit `--path` to replay all reference
+nodes. Output indices follow the order in the selected manifest list.
+The original Jackal first-person camera uses the USD camera attached under
+`base_link/bumblebee_stereo_camera_frame/jackal_camera_first_person`.
+Its transform relative to `base_link` places it at `(0.247, 0, 0.218)` m
+with optical forward along robot +X and image up along robot +Z.
+The authored OpenUSD focal length is 2.4 and the aperture is 8.3 by
+1.52908. The experiment camera configuration requests 1920 by 1080 RGB.
+Check a sample against the runtime robot pose and a fresh camera frame
+before replaying the full set.
 
 ## Environments
 

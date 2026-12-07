@@ -60,12 +60,16 @@ same node ordering.
 
 ## Released dataset layout
 
-Released data uses this repository-relative structure:
+The simulation archive includes the pose manifest, image lists, features,
+adjacency matrices, and task-pair arrays. The scene image directories below
+are populated by RGB capture.
 
 ```text
 data/
   ulvn_sim/
+    ulvn_sim_reproduction.json
     images/
+      *_paths.txt
       taoyuan1/
       taoyuan2/
       taoyuan3/
@@ -79,13 +83,7 @@ data/
     features/
     adjacency_matrix/
     tasks/
-  ulvn_real/
-    images/
-      roundabout/
-      street1/
-      street2/
-    features/
-    adjacency_matrix/
+      path_length/
 ```
 
 Released dataset dimensions:
@@ -102,11 +100,6 @@ Simulation:
   taoyuan_commercial_5: features [298, 8448], adjacency [298, 298]
   taoyuan_commercial_6: features [388, 8448], adjacency [388, 388]
   taoyuan_commercial_7: features [380, 8448], adjacency [380, 380]
-
-Real robot:
-  roundabout: features [71, 8448], adjacency [71, 71]
-  street1:    features [60, 8448], adjacency [60, 60]
-  street2:    features [53, 8448], adjacency [53, 53]
 ```
 
 Simulation task-path image directories follow this naming convention:

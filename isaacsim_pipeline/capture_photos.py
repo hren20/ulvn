@@ -380,17 +380,20 @@ class NPYCoordinateCapturer:
     def capture_image(self, x, y, z, yaw, index, advance_count=0):
         """捕获图像并保存"""
         time.sleep(1)
+        previous_image = self.latest_image
         timeout = 3.0
-        start_time = time.time()
-        while time.time() - start_time < timeout:
-            if self.latest_image is not None:
+        start_time = time.monotonic()
+        while time.monotonic() - start_time < timeout:
+            image = self.latest_image
+            if image is not None and image is not previous_image:
                 timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
                 # 如果有前进，在文件名中标注
                 advance_suffix = f"_advance{advance_count}" if advance_count > 0 else ""
                 filename = f"coord_{index:04d}_x{x:.2f}_y{y:.2f}_z{z:.2f}_yaw{yaw:.3f}rad{advance_suffix}_{timestamp}.png"
                 filepath = os.path.join(self.save_dir, filename)
-                cv2.imwrite(filepath, self.latest_image)
-                return True, filepath
+                if cv2.imwrite(filepath, image):
+                    return True, filepath
+                return False, None
             rospy.sleep(0.1)
         return False, None
 

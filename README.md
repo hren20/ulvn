@@ -147,15 +147,17 @@ Copy `config/models.example.yaml` to `config/models.yaml`, then point
 
 ## Model checkpoints
 
-Large datasets, scene assets, and model checkpoints are distributed outside Git.
-Fill in the ULVN asset URLs before publishing the repository:
+Sign in to Hugging Face and submit the [ULVN access request](https://huggingface.co/datasets/takimi196/ULVN)
+with your name, institution, and intended use. After manual approval, sign in
+with the same account and download the simulation reproduction archive, model
+checkpoints, and SHA-256 checksum manifest from **Files and versions**.
 
 | Asset | Destination | Download URL |
 | --- | --- | --- |
-| ULVN datasets | `data/ulvn_sim/`, `data/ulvn_real/` | `<ADD_DATASET_URL>` |
+| `ulvn_sim_reproduction.tar.gz` | Extract at the repository root to populate `data/ulvn_sim/` | ULVN access request above |
 | GRScenes assets | `assets/GRScenes-100/` | [GRScenes on Hugging Face](https://huggingface.co/datasets/InternRobotics/GRScenes) |
-| NoMaD checkpoint | `checkpoints/local_planner/nomad_ulvn.pth` | `<ADD_NOMAD_ULVN_CHECKPOINT_URL>` |
-| ViNT checkpoint | `checkpoints/local_planner/vint_ulvn.pth` | `<ADD_VINT_ULVN_CHECKPOINT_URL>` |
+| NoMaD checkpoint | `checkpoints/local_planner/nomad_ulvn.pth` | ULVN access request above |
+| ViNT checkpoint | `checkpoints/local_planner/vint_ulvn.pth` | ULVN access request above |
 
 Use the official links or loaders below to prepare third-party checkpoints.
 
